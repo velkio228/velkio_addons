@@ -28,8 +28,6 @@ per rule and is not state-dependent.
     'support': 'zenvio.odoosolution@gmail.com',
     'category': 'Administration',
     'license': 'OPL-1',
-    'price': 15.0,
-    'currency': 'USD',
     'depends': ['base', 'web', 'mail'],
     'data': [
         'security/security.xml',

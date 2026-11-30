@@ -44,9 +44,9 @@ Use Ctrl+0 to reset browser zoom to 100%. Layout is bounded and centered.
    module installation or external-system integration testing. Install/upgrade
    both apps on an Odoo 19 test database and confirm views, permissions and sync.
 3. **Pricing (USD, set in each manifest):** Department Access 49, TallyPrime Connector 49,
-   WooCommerce Connector Pro 39, Odoo Dock 19, State Based Access 15. WooCommerce Connector
-   stays free (Pro depends on it). Licenses are unchanged (WooCommerce, Department and State
-   Based Access OPL-1; Dock and TallyPrime LGPL-3).
+   WooCommerce Connector Pro 39. Free, to build downloads and trust: Odoo Dock, State Based
+   Access and WooCommerce Connector (Pro depends on it). Licenses are unchanged (WooCommerce,
+   Department and State Based Access OPL-1; Dock and TallyPrime LGPL-3).
 4. **Repository submission:** Tally is currently an untracked symlink in this
    workspace. Do not submit that symlink as module source. Use the generated
    `release/odoo-apps-19.0/` real directories in your release repository's 19.0

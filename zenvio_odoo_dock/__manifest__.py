@@ -29,8 +29,6 @@ screen.
     "maintainer": "Zenvio - Odoo Solutions",
     "website": "https://apps.odoo.com/apps/modules/browse?author=Zenvio%20-%20Odoo%20Solutions",
     "license": "LGPL-3",
-    "price": 19.0,
-    "currency": "USD",
     "depends": ["web"],
     "data": [
         "security/ir.model.access.csv",
