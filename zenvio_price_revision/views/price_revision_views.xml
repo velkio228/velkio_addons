@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_price_revision_list" model="ir.ui.view">
+        <field name="name">zenvio.price.revision.list</field>
+        <field name="model">zenvio.price.revision</field>
+        <field name="arch" type="xml">
+            <list string="Price Revisions">
+                <field name="name"/>
+                <field name="effective_date"/>
+                <field name="product_count" string="Products"/>
+                <field name="recipient_count" string="Customers"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'" decoration-warning="state == 'notified'"
+                       decoration-success="state == 'applied'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_price_revision_form" model="ir.ui.view">
+        <field name="name">zenvio.price.revision.form</field>
+        <field name="model">zenvio.price.revision</field>
+        <field name="arch" type="xml">
+            <form string="Price Revision">
+                <header>
+                    <button name="%(zenvio_price_revision.action_price_revision_wizard)d" type="action"
+                            string="Add Products" invisible="state != 'draft'"
+                            context="{'active_model': 'zenvio.price.revision', 'active_id': id}"/>
+                    <button name="action_find_customers" type="object" string="Find Customers"
+                            invisible="state != 'draft'"/>
+                    <button name="action_send_notice" type="object" string="Send Notice" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Email the price revision letter to every customer in the list?"/>
+                    <button name="action_apply" type="object" string="Apply Now"
+                            invisible="state not in ('draft', 'notified')" groups="sales_team.group_sale_manager"
+                            confirm="Set the new list prices now and update open quotations still at the old price?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'notified')"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,notified,applied"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_quotations" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="quotation_count == 0">
+                            <field name="quotation_count" widget="statinfo" string="Open Quotations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="effective_date" readonly="state not in ('draft',)"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="lookback_days" readonly="state != 'draft'"/>
+                            <field name="update_quotations" readonly="state not in ('draft', 'notified')"/>
+                            <field name="notified_date" invisible="not notified_date"/>
+                            <field name="applied_date" invisible="not applied_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_tmpl_id"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="old_price" readonly="1" force_save="1"/>
+                                    <field name="new_price"/>
+                                    <field name="change_percent" string="Change (%)"
+                                           decoration-danger="change_percent &gt; 0"
+                                           decoration-success="change_percent &lt; 0"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Customers" name="customers">
+                            <field name="recipient_ids" readonly="1">
+                                <list>
+                                    <field name="partner_id"/>
+                                    <field name="email"/>
+                                    <field name="product_tmpl_ids" widget="many2many_tags"/>
+                                    <field name="quotation_ids" widget="many2many_tags"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'sent'"
+                                           decoration-danger="state == 'no_email'"/>
+                                    <field name="sent_date" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Letter" name="letter">
+                            <field name="intro" readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_price_revision_search" model="ir.ui.view">
+        <field name="name">zenvio.price.revision.search</field>
+        <field name="model">zenvio.price.revision</field>
+        <field name="arch" type="xml">
+            <search string="Price Revisions">
+                <field name="name"/>
+                <field name="line_ids" string="Product" filter_domain="[('line_ids.product_tmpl_id', 'ilike', self)]"/>
+                <field name="recipient_ids" string="Customer" filter_domain="[('recipient_ids.partner_id', 'ilike', self)]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="notified" string="Notified" domain="[('state', '=', 'notified')]"/>
+                <filter name="applied" string="Applied" domain="[('state', '=', 'applied')]"/>
+                <separator/>
+                <filter name="my" string="My Revisions" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_effective" string="Effective Date" context="{'group_by': 'effective_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_price_revision" model="ir.actions.act_window">
+        <field name="name">Price Revisions</field>
+        <field name="res_model">zenvio.price.revision</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_price_revision_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Announce your next price change</p>
+            <p>Add the products whose price changes and the effective date, find the customers affected and send
+               them a price revision letter. Prices and open quotations are updated on the effective date.</p>
+        </field>
+    </record>
+</odoo>
