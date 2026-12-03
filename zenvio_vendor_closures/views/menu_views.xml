@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_vendor_closures" name="Vendor Closures" action="action_vendor_closure"
+              parent="purchase.menu_procurement_management" sequence="20" groups="purchase.group_purchase_user"/>
+    <menuitem id="menu_vendor_closure_wizard" name="Add Closure to Vendors" action="action_vendor_closure_wizard"
+              parent="purchase.menu_procurement_management" sequence="21" groups="purchase.group_purchase_user"/>
+</odoo>

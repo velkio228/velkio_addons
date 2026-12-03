@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_vendor_closures" model="ir.ui.view">
+        <field name="name">purchase.order.form.zenvio.vendor.closures</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning d-flex align-items-center gap-2 flex-wrap" role="alert"
+                     invisible="not zenvio_closure_warning">
+                    <i class="fa fa-calendar-times-o" title="Vendor closed"/>
+                    <field name="zenvio_closure_warning" class="fw-bold"/>
+                    <button name="action_zenvio_move_past_closures" type="object" class="btn btn-sm btn-secondary"
+                            string="Move to first open day" invisible="locked"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="after">
+                <field name="zenvio_closure_id" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="attributes">
+                <attribute name="decoration-danger">zenvio_closure_id</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

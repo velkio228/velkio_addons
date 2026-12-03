@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_vendor_closure_wizard_form" model="ir.ui.view">
+        <field name="name">zenvio.vendor.closure.wizard.form</field>
+        <field name="model">zenvio.vendor.closure.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add a Closure to Vendors">
+                <group>
+                    <group>
+                        <field name="name" placeholder="e.g. Chinese New Year"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="notice_days"/>
+                        <field name="user_id" widget="many2one_avatar_user"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <field name="partner_ids" widget="many2many_tags" placeholder="Vendors that close in this period"/>
+                <footer>
+                    <button name="action_create_closures" type="object" string="Add Closures" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vendor_closure_wizard" model="ir.actions.act_window">
+        <field name="name">Add Closure to Vendors</field>
+        <field name="res_model">zenvio.vendor.closure.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+    </record>
+</odoo>

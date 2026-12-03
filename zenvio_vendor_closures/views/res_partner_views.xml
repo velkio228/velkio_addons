@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_vendor_closures" model="ir.ui.view">
+        <field name="name">res.partner.form.zenvio.vendor.closures</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_zenvio_closures" type="object" class="oe_stat_button" icon="fa-calendar-times-o"
+                        groups="purchase.group_purchase_user" invisible="parent_id">
+                    <field name="zenvio_closure_count" widget="statinfo" string="Closures"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
