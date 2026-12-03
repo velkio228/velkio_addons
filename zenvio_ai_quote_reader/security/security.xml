@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_ai_quote_company" model="ir.rule">
+        <field name="name">AI supplier quotes: allowed companies</field>
+        <field name="model_id" ref="model_zenvio_ai_quote"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ai_quote_line_company" model="ir.rule">
+        <field name="name">AI supplier quote items: allowed companies</field>
+        <field name="model_id" ref="model_zenvio_ai_quote_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
