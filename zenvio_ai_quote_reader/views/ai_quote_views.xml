@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_quote_list" model="ir.ui.view">
+        <field name="name">zenvio.ai.quote.list</field>
+        <field name="model">zenvio.ai.quote</field>
+        <field name="arch" type="xml">
+            <list string="Supplier Quotes">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="quote_reference" optional="show"/>
+                <field name="valid_until" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="purchase_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-warning="state == 'read'" decoration-success="state == 'done'"
+                       decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ai_quote_form" model="ir.ui.view">
+        <field name="name">zenvio.ai.quote.form</field>
+        <field name="model">zenvio.ai.quote</field>
+        <field name="arch" type="xml">
+            <form string="Supplier Quote">
+                <header>
+                    <button name="action_read_with_ai" type="object" string="Read with AI" class="btn-primary"
+                            invisible="state not in ('draft', 'error')"/>
+                    <button name="action_create_rfq" type="object" string="Create RFQ" class="btn-primary"
+                            invisible="state != 'read'"/>
+                    <button name="action_read_with_ai" type="object" string="Read Again"
+                            invisible="state != 'read'"
+                            confirm="Read the quotation again? Your changes to the items will be replaced."/>
+                    <button name="action_reset" type="object" string="Reset" invisible="state not in ('read', 'error')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,read,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rfq" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                                invisible="not purchase_id">
+                            <field name="purchase_id" widget="statinfo" string="RFQ"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="error_message"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'read' or unmatched_count == 0">
+                        <field name="unmatched_count" class="oe_inline"/> item(s) have no product yet:
+                        choose one in the Product column before creating the RFQ.
+                    </div>
+                    <group>
+                        <group string="Quotation">
+                            <field name="document" filename="document_name" readonly="state == 'done'"/>
+                            <field name="document_name" invisible="1"/>
+                            <field name="source_text" placeholder="Or paste the quotation text from the email..."
+                                   readonly="state == 'done'"/>
+                        </group>
+                        <group string="Vendor">
+                            <field name="partner_id" readonly="state == 'done'"/>
+                            <field name="supplier_name" invisible="not supplier_name"/>
+                            <field name="supplier_email" invisible="not supplier_email"/>
+                            <field name="supplier_vat" invisible="not supplier_vat"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                    <group invisible="state == 'draft'">
+                        <group>
+                            <field name="quote_reference" readonly="state == 'done'"/>
+                            <field name="quote_date" readonly="state == 'done'"/>
+                            <field name="valid_until" readonly="state == 'done'"/>
+                            <field name="payment_terms" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" readonly="state == 'done'"/>
+                            <field name="currency_code" invisible="not currency_code"/>
+                            <field name="lead_time_days" readonly="state == 'done'"/>
+                            <field name="update_vendor_prices" readonly="state == 'done'"/>
+                            <field name="ai_model" invisible="not ai_model"/>
+                        </group>
+                    </group>
+                    <notebook invisible="state == 'draft'">
+                        <page string="Quoted Items" name="items">
+                            <field name="line_ids" readonly="state == 'done'">
+                                <list editable="bottom" decoration-warning="not product_id">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="supplier_code" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="product_id"/>
+                                    <field name="match_method" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_name" optional="show"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="unit_price"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="lead_time_days" optional="show"/>
+                                    <field name="subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_total"/>
+                            </group>
+                        </page>
+                        <page string="Conditions" name="conditions">
+                            <field name="notes" placeholder="Conditions read from the quotation (incoterms, minimums...)"
+                                   readonly="state == 'done'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ai_quote_search" model="ir.ui.view">
+        <field name="name">zenvio.ai.quote.search</field>
+        <field name="model">zenvio.ai.quote</field>
+        <field name="arch" type="xml">
+            <search string="Supplier Quotes">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="quote_reference"/>
+                <field name="line_ids" string="Item" filter_domain="['|', ('line_ids.description', 'ilike', self), ('line_ids.supplier_code', 'ilike', self)]"/>
+                <filter name="to_read" string="To Read" domain="[('state', '=', 'draft')]"/>
+                <filter name="read" string="Read" domain="[('state', '=', 'read')]"/>
+                <filter name="error" string="Errors" domain="[('state', '=', 'error')]"/>
+                <filter name="done" string="RFQ Created" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="my" string="My Quotes" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ai_quote" model="ir.actions.act_window">
+        <field name="name">AI Quote Reader</field>
+        <field name="res_model">zenvio.ai.quote</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ai_quote_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload a supplier quotation</p>
+            <p>Add the PDF or image a supplier sent (or paste the email text) and click Read with AI.
+               The items, prices and lead times are read for you, ready to become an RFQ.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ai_quote" name="AI Quote Reader" action="action_ai_quote"
+              parent="purchase.menu_procurement_management" sequence="5" groups="purchase.group_purchase_user"/>
+</odoo>
