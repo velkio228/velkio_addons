@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Zenvio State Based Access',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'State-based form, list and kanban view rules for users and groups',
     'description': """
 Zenvio State Based Access
