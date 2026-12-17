@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio Department Access',
-    'version': '18.0.8.3.1',
+    'version': '18.0.8.3.2',
     'summary': 'Department & role access control, one-click Switch User and secure employee code login. Use employee code login and department permissions for shared workstations.',
     'description': """
 Zenvio Department Access
@@ -28,7 +28,7 @@ subscription.
     'license': 'OPL-1',
     'price': 49.0,
     'currency': 'USD',
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/cover-18.png', 'static/description/screenshots/odoo18-department-team.jpg', 'static/description/screenshots/odoo18-department-overview.jpg', 'static/description/screenshots/odoo18-department-people.jpg'],
     'depends': ['hr', 'mail', 'web'],
     'data': [
         'security/security.xml',

@@ -22,8 +22,8 @@ screen.
 * Overview follows Odoo light / dark mode
 * Everything is saved in the database, per user
 """,
-    "version": "18.0.1.1.10",
-    "images": ["static/description/banner.png"],
+    "version": '18.0.1.1.11',
+    "images": ['static/description/cover-18.png', 'static/description/screenshots/odoo18-dock-apps.jpg', 'static/description/screenshots/odoo18-dock-options.jpg', 'static/description/screenshots/odoo18-dock-workspace.jpg'],
     "category": "Productivity",
     "author": "Zenvio - Odoo Solutions",
     "maintainer": "Zenvio - Odoo Solutions",

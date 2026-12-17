@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Zenvio Reminders & Notifications',
-    'version': '18.0.1.1.1',
+    'version': '18.0.1.1.2',
     'category': 'Productivity',
     'summary': 'On-screen reminders & notifications for Odoo — instant popups, '
                'snooze, dashboard, calendar & 39 ready templates. Schedule a meeting reminder or an employee alert with a popup notification.',
@@ -51,12 +51,7 @@ notification, system tray notification odoo, bell notification odoo.
     'license': 'LGPL-3',
     'price': 29.0,
     'currency': 'USD',
-    'images': [
-        'static/description/banner.png',
-        'static/description/01_dashboard.jpg',
-        'static/description/07_popup_stack.jpg',
-        'static/description/icon.png',
-    ],
+    'images': ['static/description/cover-18.png', 'static/description/screenshots/odoo18-notice-dashboard.jpg', 'static/description/screenshots/odoo18-notice-list.jpg', 'static/description/screenshots/odoo18-notice-detail.jpg'],
     'depends': [
         'base',
         'mail',

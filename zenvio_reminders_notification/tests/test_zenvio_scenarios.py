@@ -654,6 +654,17 @@ class TestZenvioReadState(odoo.tests.TransactionCase):
         self.assertEqual(self._unread_for(self.anna), 0)
         self.assertEqual(self._unread_for(self.ben), 1)
 
+    def test_manager_read_filter_matches_one_delivery(self):
+        notice = self._sent_to([self.sender, self.anna])
+        notice.with_user(self.anna).web_read({'body': {}})
+        notices = self.env['zenvio.notification'].with_user(self.sender)
+        scope = [('id', '=', notice.id)]
+        self.assertFalse(notices.search(scope + [('is_read', '=', True)]))
+        self.assertEqual(notices.search(scope + [('is_read', '=', False)]), notice)
+        notice.with_user(self.sender).web_read({'body': {}})
+        self.assertEqual(notices.search(scope + [('is_read', '=', True)]), notice)
+        self.assertFalse(notices.search(scope + [('is_read', '=', False)]))
+
     def test_the_eye_toggles_both_ways(self):
         notice = self._sent_to([self.anna])
         mine = notice.with_user(self.anna)

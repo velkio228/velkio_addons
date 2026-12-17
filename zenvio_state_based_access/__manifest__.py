@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Zenvio State Based Access',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'summary': 'State-based form, list and kanban view rules for users and groups. Set read-only fields and hide buttons by document status.',
     'description': """
 Zenvio State Based Access
@@ -34,7 +34,7 @@ per rule and is not state-dependent.
         'security/ir.model.access.csv',
         'views/state_access_views.xml',
     ],
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/cover-18.png', 'static/description/screenshots/odoo18-state-fields.jpg', 'static/description/screenshots/odoo18-state-controls.jpg', 'static/description/screenshots/odoo18-state-rules.jpg'],
     'application': True,
     'installable': True,
 }

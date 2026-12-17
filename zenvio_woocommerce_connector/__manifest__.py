@@ -1,6 +1,6 @@
 {
     "name": "Zenvio WooCommerce Connector",
-    "version": "18.0.1.0.3",
+    "version": '18.0.1.0.4',
     "category": "Sales/eCommerce",
     "summary": "Connect WooCommerce with Odoo products, customers, and orders. Run a manual WooCommerce order import and product sync.",
     "description": """
@@ -34,10 +34,7 @@ order synchronization is inbound only. Imports read up to 1,000 records per reso
             "zenvio_woocommerce_connector/static/src/scss/woo_dashboard.scss",
         ],
     },
-    "images": [
-        "static/description/banner.png",
-        "static/description/workflow.png",
-    ],
+    "images": ['static/description/cover-18.png', 'static/description/screenshots/odoo18-woo-overview.jpg', 'static/description/screenshots/odoo18-woo-products.jpg', 'static/description/screenshots/odoo18-woo-stores.jpg'],
     "application": True,
     "installable": True,
     "auto_install": False,

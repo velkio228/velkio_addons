@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio AI Supplier Quote Reader',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'summary': 'Turn supplier quotation PDFs, images and emails into draft RFQs with Claude AI: items, prices, '
                'discounts, lead times and validity read for you, products matched, vendor prices updated. Create a purchase RFQ from a supplier PDF or a vendor email.',
     'description': """
@@ -25,7 +25,7 @@ Uses your own Anthropic API key. The quotation is sent to Anthropic to be read.
     'license': 'OPL-1',
     'price': 39.0,
     'currency': 'USD',
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/cover-18.png', 'static/description/screenshots/odoo18-quote-items.jpg', 'static/description/screenshots/odoo18-quote-terms.jpg', 'static/description/screenshots/odoo18-quote-list.jpg'],
     'depends': ['purchase', 'mail'],
     'external_dependencies': {'python': ['anthropic']},
     'data': [

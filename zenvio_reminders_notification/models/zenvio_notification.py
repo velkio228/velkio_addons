@@ -172,12 +172,11 @@ class ZenvioNotification(models.Model):
         if operator not in ('=', '!='):
             raise ValueError(_('Unsupported search on Read.'))
         read = (operator == '=') == bool(value)
-        mine = [('recipient_ids.user_id', '=', self.env.user.id)]
-        if read:
-            return mine + [('recipient_ids.read_at', '!=', False)]
-        # Unread covers both "delivered but not read" and "never delivered".
-        return ['|', ('recipient_ids.read_at', '=', False),
-                ('id', 'not in', self._own_delivered_ids())]
+        # Both conditions must match the same recipient, including for
+        # managers who can see every delivery of this notification.
+        return [('recipient_ids', 'any' if read else 'not any', [
+            ('user_id', '=', self.env.uid), ('read_at', '!=', False),
+        ])]
 
     def _own_rows(self):
         """This reader's delivery row for each notice in self, keyed by id."""
@@ -188,13 +187,6 @@ class ZenvioNotification(models.Model):
             ('user_id', '=', self.env.user.id),
         ])
         return {row.notification_id.id: row for row in rows}
-
-    def _own_delivered_ids(self):
-        """Ids of notices actually delivered to this reader."""
-        rows = self.env['zenvio.notification.recipient'].sudo().search([
-            ('user_id', '=', self.env.user.id),
-        ])
-        return rows.notification_id.ids
 
     def web_read(self, specification):
         """Opening one marks it read.

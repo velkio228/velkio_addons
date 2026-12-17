@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio Price Revision Notice',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'summary': 'Announce price changes properly: find the customers affected, send each one a price revision letter, '
                'and update prices and open quotations on the effective date. Send a price increase notice before updating sales prices.',
     'description': """
@@ -28,7 +28,7 @@ price.
     'license': 'OPL-1',
     'price': 29.0,
     'currency': 'USD',
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/cover-18.png', 'static/description/screenshots/odoo18-price-detail.jpg', 'static/description/screenshots/odoo18-price-letter.jpg', 'static/description/screenshots/odoo18-price-schedule.jpg'],
     'depends': ['sale_management', 'mail'],
     'data': [
         'security/security.xml',
