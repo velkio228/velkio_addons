@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Zenvio Reminders & Notifications',
-    'version': '17.0.1.1.0',
+    'version': '17.0.1.1.1',
     'category': 'Productivity',
     'summary': 'On-screen reminders & notifications for Odoo — instant popups, '
                'snooze, dashboard, calendar & 39 ready templates',
@@ -30,7 +30,7 @@ Highlights
 * 6 ready-made popup designs and 39 ready-made message templates.
 * A live dashboard, a personal calendar and read-tracking with an unread badge.
 * Installs in minutes, no configuration required — free & open source (LGPL-3).
-* Backed by 123 automated tests, including multi-device / multi-session cases.
+* Backed by 126 automated tests, including multi-device / multi-session cases.
 
 Everyone can create reminders for themselves. Sending to other people, or to
 everybody, is reserved for the Notification Manager group.

@@ -373,8 +373,10 @@ class ZenvioNotification(models.Model):
     def write(self, vals):
         if vals and set(vals) <= self._READER_FIELDS:
             # sudo keeps the same uid, so the inverse still writes to the row
-            # belonging to whoever is actually clicking. The read rules have
-            # already limited self to notices they are allowed to see.
+            # belonging to whoever is actually clicking. sudo also skips the
+            # record rules, so check first that they may see these notices.
+            self.check_access_rights('read')
+            self.check_access_rule('read')
             result = super(ZenvioNotification, self.sudo()).write(vals)
             # These fields depend on the uid, and Odoo keys that cache on
             # (uid, su) — so the value just written landed in the superuser's
