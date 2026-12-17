@@ -9,7 +9,7 @@ the document forms expose.
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -67,6 +67,9 @@ class TallyManualPushMixin(models.AbstractModel):
         """Queue these records for Tally and dispatch the queue immediately."""
         if not self:
             return False
+        if not (self.env.su or self.env.user.has_group("zenvio_tally_integration.group_tally_user")):
+            raise AccessError(_("Only Tally users can post records to Tally."))
+        self.check_access("read")
         instances = self._tally_push_instances()
         if not instances:
             raise UserError(_("No active Tally instance is configured for this company."))
@@ -87,7 +90,7 @@ class TallyManualPushMixin(models.AbstractModel):
         errors = []
         for instance in instances:
             try:
-                instance._direct_dispatch_queue()
+                instance.sudo()._direct_dispatch_queue()
             except Exception as e:                      # noqa: BLE001 - surfaced to the user
                 _logger.warning("Manual Tally push failed for instance %s: %s", instance.id, e)
                 errors.append("%s: %s" % (instance.name, e))

@@ -53,6 +53,8 @@ class AccountAccount(models.Model):
 
     def _enqueue_tally_account(self):
         self.ensure_one()
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         try:
             if not self.name:
                 return

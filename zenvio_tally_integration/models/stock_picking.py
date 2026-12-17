@@ -29,6 +29,8 @@ class StockPicking(models.Model):
 
     def _enqueue_tally_stock_journal(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for picking in self:
             try:
                 instance = self.env["tally.instance"].search([

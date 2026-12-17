@@ -29,6 +29,8 @@ class AccountPayment(models.Model):
 
     def _enqueue_tally_payment(self):
         self.ensure_one()
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         try:
             instance = self.env["tally.instance"].search(
                 [("company_id", "=", self.company_id.id), ("active", "=", True)], limit=1)

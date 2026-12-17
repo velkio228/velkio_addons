@@ -21,7 +21,7 @@ Requires a working TallyPrime installation with an accessible XML gateway.
 Configured accounting, party, inventory and transaction data is exchanged with that
 endpoint. Agent mode requires a separately deployed relay; no agent executable is bundled.
 """,
-    "version": "19.0.1.2.1",
+    "version": "19.0.1.2.2",
     "category": "Accounting",
     "author": "Zenvio - Odoo Solutions",
     "maintainer": "Zenvio - Odoo Solutions",

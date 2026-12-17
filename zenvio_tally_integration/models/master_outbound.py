@@ -73,6 +73,8 @@ class UomUom(models.Model):
 
     def _enqueue_tally_uom(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for record in self:
             try:
                 dec = 0
@@ -104,6 +106,8 @@ class ProductCategory(models.Model):
 
     def _enqueue_tally_stock_group(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for record in self:
             try:
                 _enqueue(record, "stock_group", lambda _i, guid: tally_xml_builder.build_stock_group_xml(
@@ -131,6 +135,8 @@ class StockLocation(models.Model):
 
     def _enqueue_tally_godown(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for record in self.filtered(lambda r: r.usage == "internal"):
             try:
                 company = record.company_id or self.env.company
@@ -158,6 +164,8 @@ class AccountAnalyticAccount(models.Model):
 
     def _enqueue_tally_cost_centre(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for record in self:
             try:
                 company = record.company_id or self.env.company
@@ -185,6 +193,8 @@ class AccountTax(models.Model):
 
     def _enqueue_tally_tax(self):
         from ..services import tally_xml_builder
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         for record in self.filtered(lambda r: r.amount_type == "percent"):
             try:
                 lower = (record.name or "").lower()

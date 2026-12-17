@@ -41,6 +41,8 @@ class AccountMove(models.Model):
 
     def _enqueue_tally_voucher(self):
         self.ensure_one()
+        # As superuser: the person saving the record has no rights on the connector's tables.
+        self = self.sudo()
         try:
             entity = _ENTITY_MAP.get(self.move_type)
             if not entity or getattr(self, "origin_payment_id", False) or getattr(self, "payment_ids", False):
