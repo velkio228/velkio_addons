@@ -1,4 +1,5 @@
 import base64
+import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -7,6 +8,8 @@ from odoo.tools import email_normalize, html2plaintext
 
 from ..services import claude_reader
 from ..services.claude_reader import QuoteReaderError
+
+_logger = logging.getLogger(__name__)
 
 PARAM_KEY = 'zenvio_ai_quote_reader.api_key'
 PARAM_MODEL = 'zenvio_ai_quote_reader.model'
@@ -214,7 +217,11 @@ class ZenvioAiQuote(models.Model):
         for po_line, line in zip(order.order_line, self.line_ids):
             po_line.write({'price_unit': line.unit_price, 'discount': line.discount})
         if self.update_vendor_prices:
-            self.line_ids._update_vendor_price()
+            prices = self.env['product.supplierinfo']
+            if prices.has_access('write') and prices.has_access('create'):
+                self.line_ids._update_vendor_price()
+            else:
+                self.message_post(body=_('Vendor prices were not updated: your user is not allowed to change them.'))
         if self.document:
             self.env['ir.attachment'].create({
                 'name': self.document_name or _('Supplier quotation'),
@@ -258,7 +265,14 @@ class ZenvioAiQuote(models.Model):
             quote.partner_id = self.env['res.partner'].search(
                 [('email_normalized', '=', sender)], limit=1).commercial_partner_id
         if self.env['ir.config_parameter'].sudo().get_param(PARAM_AUTO):
-            quote.action_read_with_ai()
+            # Whatever goes wrong while reading, the supplier's email must still arrive.
+            try:
+                with self.env.cr.savepoint():
+                    quote.action_read_with_ai()
+            except Exception:
+                _logger.exception('Could not read the forwarded quotation %s', quote.name)
+                quote.write({'state': 'error', 'error_message': _(
+                    'This quotation could not be read automatically. Click Reset, then Read with AI.')})
         return quote
 
 

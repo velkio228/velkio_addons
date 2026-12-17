@@ -5,6 +5,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.zenvio_ai_quote_reader.services import claude_reader
 from odoo.addons.zenvio_ai_quote_reader.services.claude_reader import QuoteReaderError
@@ -186,3 +187,26 @@ class TestAiQuoteReader(TransactionCase):
         employee = new_test_user(self.env, login='zenvio_aiq_employee', groups='base.group_user')
         with self.assertRaises(AccessError):
             quote.with_user(employee).read(['name'])
+
+    def test_purchase_user_can_create_the_rfq(self):
+        """Only Purchase administrators may write vendor prices; a buyer must still get their RFQ."""
+        quote = self._quote(user_id=self.buyer.id)
+        self._read(quote)
+        quote.line_ids.filtered(lambda l: not l.product_id).product_id = self.rod
+        action = quote.with_user(self.buyer).action_create_rfq()
+        order = self.env['purchase.order'].browse(action['res_id'])
+        self.assertEqual(order.partner_id, self.vendor)
+        self.assertEqual(quote.state, 'done')
+        self.assertEqual(self.bolt.seller_ids.price, 0.50)
+        self.assertIn('Vendor prices were not updated', ''.join(quote.message_ids.mapped('body')))
+
+    def test_forwarded_email_is_kept_when_reading_crashes(self):
+        self.env['ir.config_parameter'].set_param('zenvio_ai_quote_reader.auto_read', 'True')
+        msg = {'message_id': '<quote-2@rhein.example>', 'email_from': 'sales@rhein.example',
+               'subject': 'Offer', 'body': '<p>Offer attached.</p>', 'attachments': [('q.pdf', PDF, {})]}
+        model = type(self.env['zenvio.ai.quote'])
+        with patch.object(model, '_call_ai', side_effect=RuntimeError('unexpected')), \
+                mute_logger('odoo.addons.zenvio_ai_quote_reader.models.ai_quote'):
+            quote = self.env['zenvio.ai.quote'].message_new(msg)
+        self.assertEqual(quote.state, 'error')
+        self.assertTrue(quote.document)

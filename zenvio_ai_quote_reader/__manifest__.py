@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio AI Supplier Quote Reader',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Turn supplier quotation PDFs, images and emails into draft RFQs with Claude AI: items, prices, '
                'discounts, lead times and validity read for you, products matched, vendor prices updated.',
     'description': """
