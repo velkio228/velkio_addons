@@ -235,19 +235,48 @@ class WooInstance(models.Model):
         self.ensure_one()
         count = 0
         for item in self._paged_get("orders", params=params, limit_pages=limit_pages):
-            if self._import_order_item(item):
-                count += 1
+            try:
+                with self.env.cr.savepoint():
+                    if self._import_order_item(item):
+                        count += 1
+            except (UserError, ValueError, TypeError, KeyError) as error:
+                # One order that cannot be imported must not hold back the others.
+                _logger.warning("WooCommerce order %s was not imported: %s", item.get("id"), error)
+                self._create_log("import_orders", state="failed", message=_(
+                    "Order #%(number)s was not imported: %(error)s",
+                    number=item.get("number") or item.get("id"), error=error,
+                ))
         return count
 
+    def _pricelist_for_order(self, item, partner):
+        """A pricelist in the order's own currency, so amounts keep their value."""
+        pricelist = self.pricelist_id or partner.property_product_pricelist
+        code = (item.get("currency") or "").upper()
+        if not code or code == (pricelist.currency_id or self.company_id.currency_id).name:
+            return pricelist
+        pricelist = self.env["product.pricelist"].search([
+            ("currency_id.name", "=", code),
+            ("company_id", "in", (False, self.company_id.id)),
+        ], limit=1)
+        if not pricelist:
+            raise UserError(_(
+                "The order is in %(currency)s and there is no pricelist in %(currency)s. "
+                "Create one and import the orders again.", currency=code,
+            ))
+        return pricelist
+
     def _prepare_order_vals(self, item, partner):
-        return {
+        vals = {
             "partner_id": partner.id,
             "company_id": self.company_id.id,
             "origin": item.get("number") and _("WooCommerce Order #%s") % item.get("number"),
             "client_order_ref": item.get("number"),
-            "pricelist_id": (self.pricelist_id or partner.property_product_pricelist).id,
-            "warehouse_id": self.warehouse_id.id if self.warehouse_id else False,
+            "pricelist_id": self._pricelist_for_order(item, partner).id,
         }
+        # Left out when empty, so Odoo picks the company's warehouse.
+        if self.warehouse_id:
+            vals["warehouse_id"] = self.warehouse_id.id
+        return vals
 
     def _prepare_order_line_vals(self, sale_order, line):
         product = self._product_from_order_line(line)

@@ -1,6 +1,6 @@
 {
     "name": "Zenvio WooCommerce Connector",
-    "version": "19.0.1.0.2",
+    "version": "19.0.1.0.3",
     "category": "Sales/eCommerce",
     "summary": "Connect WooCommerce with Odoo products, customers, and orders",
     "description": """

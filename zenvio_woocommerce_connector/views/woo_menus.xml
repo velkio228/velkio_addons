@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_woo_root" name="WooCommerce" sequence="45" web_icon="zenvio_woocommerce_connector,static/description/icon.png"/>
+    <menuitem id="menu_woo_root" name="WooCommerce" sequence="45" groups="sales_team.group_sale_manager" web_icon="zenvio_woocommerce_connector,static/description/icon.png"/>
     <menuitem id="menu_woo_dashboard" name="Dashboard" parent="menu_woo_root" action="action_woo_dashboard" sequence="1"/>
     <menuitem id="menu_woo_instances" name="Instances" parent="menu_woo_root" action="action_woo_instance" sequence="10"/>
     <menuitem id="menu_woo_operations" name="Operations" parent="menu_woo_root" sequence="20"/>
