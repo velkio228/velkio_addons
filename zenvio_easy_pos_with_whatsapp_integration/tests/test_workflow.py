@@ -212,3 +212,20 @@ class TestZenvioPOS(TransactionCase):
         result=self.env['pos.screen.order'].find_or_create_partner_by_number('+919876543210')
         self.assertEqual(result['id'],self.partner.id)
         self.assertNotEqual(result['id'],wrong.id)
+
+    def test_paid_default_in_context_cannot_skip_the_workflow(self):
+        Order = self.env['pos.screen.order'].with_user(self.cashier).with_context(default_state='paid')
+        with self.assertRaises(UserError):
+            Order.create({'config_id': self.config.id})
+
+    def test_cashier_without_contact_rights_can_add_walk_in_customer(self):
+        partner_model = self.env['res.partner'].with_user(self.cashier)
+        self.assertFalse(partner_model.check_access_rights('create', raise_exception=False))
+        result = self.env['pos.screen.order'].with_user(self.cashier).find_or_create_partner_by_number('+919000011122')
+        self.assertTrue(result['created'])
+        self.assertEqual(self.env['res.partner'].browse(result['id']).mobile, '+919000011122')
+
+    def test_walk_in_customer_needs_the_cashier_group(self):
+        outsider = new_test_user(self.env, login='zenvio_outsider_test', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            self.env['pos.screen.order'].with_user(outsider).find_or_create_partner_by_number('+919000011133')

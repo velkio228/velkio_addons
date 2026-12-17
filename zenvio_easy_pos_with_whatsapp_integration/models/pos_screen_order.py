@@ -5,8 +5,9 @@ from collections import defaultdict
 from odoo.tools.float_utils import float_compare
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import formatLang, format_date, format_datetime
+from odoo.tools.misc import clean_context
 
 from .pos_screen_config import SUPPORTED_COLUMN_TYPES
 
@@ -137,7 +138,12 @@ class PosScreenOrder(models.Model):
                 seq = self.env['ir.sequence'].with_company(
                     company_id).next_by_code('pos.screen.order')
                 vals['name'] = seq or _('New')
-        return super().create(vals_list)
+        orders = super().create(vals_list)
+        # A default_state in the context or in ir.default is filled in by the
+        # ORM after the check above, so look at what was really stored.
+        if any(order.state != 'draft' for order in orders):
+            raise UserError(_('New bills must start as drafts.'))
+        return orders
 
     def _lock_for_payment(self):
         self.check_access_rights('write')
@@ -564,11 +570,19 @@ class PosScreenOrder(models.Model):
         })[:1]
         created = not partner
         if created:
-            partner = Partner.create({
-                'name': normalized,
-                'mobile': normalized,
-                'company_type': 'person',
-            })
+            # A cashier may add a walk-in customer without the Contact
+            # Creation right, but nobody outside the POS groups may.
+            if not (self.env.su or self.env.user.has_group(
+                    'zenvio_easy_pos_with_whatsapp_integration.group_pos_screen_user')):
+                raise AccessError(_('Only cashiers can add customers from the counter.'))
+            # Context defaults are dropped: with sudo they would otherwise
+            # reach fields the cashier has no right to set.
+            partner = Partner.sudo().with_context(
+                clean_context(self.env.context)).create({
+                    'name': normalized,
+                    'mobile': normalized,
+                    'company_type': 'person',
+                }).with_env(self.env)
         return {
             'id': partner.id,
             'name': partner.name or '',

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 {'name': 'Zenvio Easy POS with WhatsApp Integration',
- 'version': '17.0.1.0.0',
+ 'version': '17.0.1.0.1',
  'category': 'Sales',
  'summary': 'Counter billing, stock delivery and WhatsApp PDF receipts in one app',
  'description': 'Zenvio Easy POS with WhatsApp Integration\n'
