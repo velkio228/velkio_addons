@@ -6,6 +6,14 @@ from odoo.tools import float_compare, float_is_zero
 
 OPEN_QUOTATION_STATES = ('draft', 'sent')
 MANAGER_GROUP = 'sales_team.group_sale_manager'
+# A sent revision is applied by the scheduled action, as superuser: what it will do
+# may only be decided or changed by someone allowed to change prices.
+LOCKED_FIELDS = {'state', 'effective_date', 'line_ids', 'company_id', 'update_quotations'}
+
+
+def check_price_manager(env):
+    if not (env.su or env.user.has_group(MANAGER_GROUP)):
+        raise AccessError(env._('Only Sales Administrators can send a price revision or change one that was sent.'))
 
 DEFAULT_INTRO = """
 <p>Dear customer,</p>
@@ -58,7 +66,16 @@ class ZenvioPriceRevision(models.Model):
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('zenvio.price.revision') or _('New')
-        return super().create(vals_list)
+        revisions = super().create(vals_list)
+        if revisions.filtered(lambda r: r.state != 'draft'):
+            check_price_manager(self.env)
+        return revisions
+
+    def write(self, vals):
+        if LOCKED_FIELDS & set(vals) and (
+                vals.get('state') in ('notified', 'applied') or self.filtered(lambda r: r.state in ('notified', 'applied'))):
+            check_price_manager(self.env)
+        return super().write(vals)
 
     @api.depends('line_ids', 'recipient_ids')
     def _compute_counts(self):
@@ -136,6 +153,7 @@ class ZenvioPriceRevision(models.Model):
 
     def action_send_notice(self):
         """Email every customer their price revision letter."""
+        check_price_manager(self.env)
         template = self.env.ref('zenvio_price_revision.mail_template_price_revision')
         for revision in self:
             if revision.state != 'draft':
@@ -258,6 +276,26 @@ class ZenvioPriceRevisionLine(models.Model):
                 line.change_percent = 0.0
             else:
                 line.change_percent = (line.new_price - line.old_price) / line.old_price * 100.0
+
+    def _check_revision_editable(self):
+        if self.revision_id.filtered(lambda r: r.state in ('notified', 'applied')):
+            check_price_manager(self.env)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._check_revision_editable()
+        return lines
+
+    def write(self, vals):
+        self._check_revision_editable()
+        res = super().write(vals)
+        self._check_revision_editable()
+        return res
+
+    def unlink(self):
+        self._check_revision_editable()
+        return super().unlink()
 
     @api.onchange('product_tmpl_id')
     def _onchange_product_new_price(self):

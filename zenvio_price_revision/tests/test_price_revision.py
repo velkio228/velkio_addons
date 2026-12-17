@@ -171,3 +171,37 @@ class TestPriceRevision(TransactionCase):
             user = new_test_user(self.env, login=login, groups=groups)
             with self.assertRaises(AccessError):
                 revision.with_user(user).read(['name'])
+
+    def test_salesperson_cannot_change_list_prices_through_the_nightly_job(self):
+        """The scheduled action applies sent revisions as superuser."""
+        revision = self._revision(effective_date=self.today).with_user(self.salesman)
+        with self.assertRaises(AccessError):
+            revision.action_send_notice()
+        with self.assertRaises(AccessError):
+            revision.write({'state': 'notified'})
+        with self.assertRaises(AccessError):
+            self.env['zenvio.price.revision'].with_user(self.salesman).create({'state': 'notified'})
+        self.env['zenvio.price.revision']._cron_apply_due()
+        self.assertEqual(self.bolt.list_price, 10.0)
+
+    def test_salesperson_cannot_alter_a_sent_revision(self):
+        revision = self._revision()
+        revision.with_user(self.manager).action_send_notice()
+        as_sales = revision.with_user(self.salesman)
+        line = as_sales.line_ids[0]
+        with self.assertRaises(AccessError):
+            as_sales.write({'effective_date': self.today})
+        with self.assertRaises(AccessError):
+            line.write({'new_price': 0.01})
+        with self.assertRaises(AccessError):
+            line.unlink()
+        with self.assertRaises(AccessError):
+            self.env['zenvio.price.revision.line'].with_user(self.salesman).create(
+                {'revision_id': revision.id, 'product_tmpl_id': self.other.id, 'new_price': 0.01})
+
+    def test_salesperson_can_still_prepare_a_draft(self):
+        revision = self.env['zenvio.price.revision'].with_user(self.salesman).create({
+            'line_ids': [fields.Command.create({'product_tmpl_id': self.bolt.id, 'new_price': 12.0})]})
+        revision.line_ids.new_price = 12.5
+        revision.action_find_customers()
+        self.assertEqual(revision.state, 'draft')

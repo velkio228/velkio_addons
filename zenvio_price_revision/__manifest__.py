@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio Price Revision Notice',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Announce price changes properly: find the customers affected, send each one a price revision letter, '
                'and update prices and open quotations on the effective date.',
     'description': """

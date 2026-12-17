@@ -30,6 +30,7 @@
                     <button name="action_find_customers" type="object" string="Find Customers"
                             invisible="state != 'draft'"/>
                     <button name="action_send_notice" type="object" string="Send Notice" class="btn-primary"
+                            groups="sales_team.group_sale_manager"
                             invisible="state != 'draft'"
                             confirm="Email the price revision letter to every customer in the list?"/>
                     <button name="action_apply" type="object" string="Apply Now"
