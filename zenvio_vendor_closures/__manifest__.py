@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio Vendor Closures',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Record supplier shutdowns (Chinese New Year, summer, Diwali): arrival dates skip them, orders warn and buyers are reminded to order in time.',
     'description': """
 Zenvio Vendor Closures

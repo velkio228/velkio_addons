@@ -44,6 +44,16 @@ class ZenvioVendorClosure(models.Model):
         'The order notice cannot be negative.',
     )
 
+    def write(self, vals):
+        if not {'date_from', 'notice_days'} & set(vals) or 'reminder_done' in vals:
+            return super().write(vals)
+        deadlines = {closure.id: closure.order_deadline for closure in self}
+        res = super().write(vals)
+        moved = self.filtered(lambda c: c.reminder_done and c.order_deadline != deadlines[c.id])
+        if moved:
+            moved.reminder_done = False
+        return res
+
     @api.depends('date_from', 'date_to')
     def _compute_duration_days(self):
         for closure in self:
@@ -145,7 +155,17 @@ class ZenvioVendorClosure(models.Model):
                        'Place the orders you need before then.',
                        vendor=closure.partner_id.display_name, start=closure.date_from,
                        end=closure.date_to, reason=closure.name),
-                user_id=(closure.user_id or closure.create_uid or self.env.user).id,
+                user_id=closure._reminder_user().id,
             )
         due.reminder_done = True
         return due
+
+    def _reminder_user(self):
+        """The buyer, or failing that someone who can still open this closure:
+        Odoo refuses an activity for a user who cannot read the record."""
+        self.ensure_one()
+        managers = self.env.ref('purchase.group_purchase_manager').sudo().all_user_ids.sorted('id')
+        for user in self.user_id | self.create_uid | managers:
+            if user.active and not user.share and self.with_user(user).sudo(False).has_access('read'):
+                return user
+        return self.env.user

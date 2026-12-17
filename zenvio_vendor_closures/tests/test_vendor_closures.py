@@ -131,3 +131,31 @@ class TestVendorClosures(TransactionCase):
         copy = self.Closure.search([('partner_id', '=', self.vendor.id), ('date_from', '=', date(2028, 1, 8))])
         self.assertEqual(copy.date_to, date(2028, 1, 14))
         self.assertEqual(copy.name, 'Chinese New Year')
+
+    def test_reminder_survives_a_buyer_without_access(self):
+        """One closure given to someone outside Purchase must not stop the reminders for everyone."""
+        today = fields.Date.context_today(self.Closure)
+        orphan = self.Closure.create({'name': 'Stocktake', 'partner_id': self.other_vendor.id,
+                                      'date_from': today + timedelta(days=5), 'date_to': today + timedelta(days=6),
+                                      'user_id': self.employee.id})
+        normal = self.Closure.create({'name': 'Audit', 'partner_id': self.other_vendor.id,
+                                      'date_from': today + timedelta(days=8), 'date_to': today + timedelta(days=9),
+                                      'user_id': self.buyer.id})
+        self.Closure._cron_closure_reminders()
+        self.assertEqual(normal.activity_ids.user_id, self.buyer)
+        self.assertTrue(orphan.activity_ids, 'Someone must still be told.')
+        self.assertNotEqual(orphan.activity_ids.user_id, self.employee)
+
+    def test_reminder_again_when_the_closure_moves(self):
+        today = fields.Date.context_today(self.Closure)
+        closure = self.Closure.create({'name': 'Summer', 'partner_id': self.other_vendor.id,
+                                       'date_from': today + timedelta(days=10), 'date_to': today + timedelta(days=20),
+                                       'user_id': self.buyer.id})
+        self.Closure._cron_closure_reminders()
+        self.assertTrue(closure.reminder_done)
+        closure.note = 'Call before ordering'
+        self.assertTrue(closure.reminder_done, 'Editing a note must not send the reminder again.')
+        closure.write({'date_from': today + timedelta(days=40), 'date_to': today + timedelta(days=50)})
+        self.assertFalse(closure.reminder_done, 'New dates need a new reminder.')
+        closure.notice_days = 60
+        self.assertIn(closure, self.Closure._cron_closure_reminders())
