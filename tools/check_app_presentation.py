@@ -12,9 +12,10 @@ def check(root):
     desc = root / 'static' / 'description'
     page = html.fromstring((desc / 'index.html').read_text())
     assert 'max-width:1320px' in page.get('style', ''), 'Missing standalone page width'
+    # Store listings use Bootstrap rows. The store may remove inline layout rules.
     for row in page.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " row ")]'):
-        assert 'display:flex' in row.get('style', ''), 'Row depends on an external stylesheet'
-        assert 'flex-wrap:wrap' in row.get('style', ''), 'Row cannot wrap on narrow screens'
+        assert any('col' in child.classes or any(c.startswith('col-') for c in child.classes)
+                   for child in row if isinstance(child.tag, str)), 'Row needs Bootstrap columns'
     for img in page.xpath('//img'):
         assert 'max-width:100%' in img.get('style', ''), 'Image lacks responsive fallback'
     ids = page.xpath('//@id')
@@ -37,6 +38,11 @@ def check(root):
         else:
             assert not urlparse(href).scheme, href
             assert (desc / href).is_file(), href
+    for video in page.xpath('//video'):
+        assert 'controls' in video.attrib, 'Video needs playback controls'
+        assert (desc / video.get('src')).is_file(), 'Missing video file'
+        if video.get('poster'):
+            assert (desc / video.get('poster')).is_file(), 'Missing video poster'
     assert manifest['name'].strip(), 'Missing app name'
     assert manifest['license'] in ('OPL-1', 'LGPL-3')
     for asset in manifest['images']:

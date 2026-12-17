@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Zenvio Reminders & Notifications',
-    'version': '17.0.1.1.1',
+    'version': '17.0.1.1.2',
     'category': 'Productivity',
-    'summary': 'On-screen reminders & notifications for Odoo — instant popups, '
-               'snooze, dashboard, calendar & 39 ready templates',
+    'summary': 'On-screen reminders & notifications for Odoo — instant popups, snooze, dashboard, calendar & 39 ready templates. Schedule a meeting reminder or an employee alert with a popup notification.',
     'description': """
 Zenvio Reminders & Notifications — On-Screen Popups & Alerts for Odoo
 =======================================================================
@@ -29,8 +28,8 @@ Highlights
 ----------
 * 6 ready-made popup designs and 39 ready-made message templates.
 * A live dashboard, a personal calendar and read-tracking with an unread badge.
-* Installs in minutes, no configuration required — free & open source (LGPL-3).
-* Backed by 126 automated tests, including multi-device / multi-session cases.
+* Installs in minutes, no configuration required — licensed under LGPL-3.
+* Includes automated tests, including multi-device / multi-session cases.
 
 Everyone can create reminders for themselves. Sending to other people, or to
 everybody, is reserved for the Notification Manager group.
@@ -51,12 +50,7 @@ notification, system tray notification odoo, bell notification odoo.
     'license': 'LGPL-3',
     'price': 29.0,
     'currency': 'USD',
-    'images': [
-        'static/description/banner.png',
-        'static/description/01_dashboard.jpg',
-        'static/description/07_popup_stack.jpg',
-        'static/description/icon.png',
-    ],
+    'images': ['static/description/banner.png', 'static/description/screenshots/odoo17-notice-dashboard.jpg', 'static/description/screenshots/odoo17-notice-list.jpg', 'static/description/screenshots/odoo17-notice-detail.jpg'],
     'depends': [
         'base',
         'mail',

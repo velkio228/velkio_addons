@@ -1,3 +1,38 @@
+# Zenvio apps for Odoo 17
+
+These eleven apps have version-specific listings and local browser captures. Use the checked-in HTML for this release. Earlier presentation generators can overwrite these pages and reference older artwork.
+
+| App | Module | Version |
+| --- | --- | --- |
+| Zenvio AI Supplier Quote Reader | `zenvio_ai_quote_reader` | 17.0.1.0.1 |
+| Zenvio Department Access | `zenvio_department_login` | 17.0.8.3.1 |
+| Zenvio Easy POS with WhatsApp Integration | `zenvio_easy_pos_with_whatsapp_integration` | 17.0.1.0.2 |
+| Zenvio Odoo Dock | `zenvio_odoo_dock` | 17.0.1.1.10 |
+| Zenvio Price Revision Notice | `zenvio_price_revision` | 17.0.1.0.1 |
+| Zenvio Reminders & Notifications | `zenvio_reminders_notification` | 17.0.1.1.2 |
+| Zenvio State Based Access | `zenvio_state_based_access` | 17.0.1.0.1 |
+| Zenvio TallyPrime Connector | `zenvio_tally_integration` | 17.0.1.2.2 |
+| Zenvio Vendor Closures | `zenvio_vendor_closures` | 17.0.1.0.1 |
+| Zenvio WooCommerce Connector | `zenvio_woocommerce_connector` | 17.0.1.0.3 |
+| Zenvio WooCommerce Connector Pro | `zenvio_woocommerce_connector_pro` | 17.0.1.0.1 |
+
+## Before release
+
+Check the selected modules with the repository's presentation validator.
+
+```bash
+python3 tools/check_app_presentation.py zenvio_ai_quote_reader zenvio_department_login zenvio_easy_pos_with_whatsapp_integration zenvio_odoo_dock zenvio_price_revision zenvio_reminders_notification zenvio_state_based_access zenvio_tally_integration zenvio_vendor_closures zenvio_woocommerce_connector zenvio_woocommerce_connector_pro
+```
+
+Use the matching Odoo version and test in a separate database. Install the Python dependencies in `requirements.txt`. Easy POS also needs Enterprise WhatsApp. WooCommerce Pro requires the base connector. Check the Anthropic, WhatsApp, TallyPrime and WooCommerce workflows with authorised test accounts before relying on live transactions.
+
+The repository packaging script collects every module present. Check the selection against the table before distributing an archive. Source files, local test runs and store scans have separate release states.
+
+## Historical presentation notes
+
+The following instructions refer to an earlier release.
+
+<!-- earlier handoff -->
 # Odoo 17 app presentation
 
 Both modules use the Zenvio Precision publisher logo in their page headers, support areas and illustrated banners. Application icons are product-specific: a bell and clock for Reminders & Notifications, and a shield and lock for Simplify Access Management. No Zenvio logo is used as an application icon.

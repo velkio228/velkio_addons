@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {'name': 'Zenvio Easy POS with WhatsApp Integration',
- 'version': '17.0.1.0.1',
+ 'version': '17.0.1.0.2',
  'category': 'Sales',
- 'summary': 'Counter billing, stock delivery and WhatsApp PDF receipts in one app',
+ 'summary': 'Counter billing, stock delivery and WhatsApp PDF receipts in one app. Send a WhatsApp receipt after counter sales and track stock delivery.',
  'description': 'Zenvio Easy POS with WhatsApp Integration\n'
                 '===========================================\n'
                 'Standalone counter billing with product search, parked bills, pricelists, '
@@ -40,5 +40,5 @@
  'price': 29.0,
  'currency': 'USD',
  'support': 'zenvio.odoosolution@gmail.com',
- 'images': ['static/description/banner.png'],
+ 'images': ['static/description/banner.png', 'static/description/screenshots/odoo17-pos-counter.jpg', 'static/description/screenshots/odoo17-pos-orders.jpg', 'static/description/screenshots/odoo17-pos-detail.jpg'],
  'pre_init_hook': 'pre_init_hook'}

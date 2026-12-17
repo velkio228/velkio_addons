@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_quote_user,zenvio.ai.quote user,model_zenvio_ai_quote,purchase.group_purchase_user,1,1,1,0
+access_ai_quote_manager,zenvio.ai.quote manager,model_zenvio_ai_quote,purchase.group_purchase_manager,1,1,1,1
+access_ai_quote_line_user,zenvio.ai.quote.line user,model_zenvio_ai_quote_line,purchase.group_purchase_user,1,1,1,1
