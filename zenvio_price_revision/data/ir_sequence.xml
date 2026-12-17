@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_price_revision" model="ir.sequence">
+        <field name="name">Price Revision</field>
+        <field name="code">zenvio.price.revision</field>
+        <field name="prefix">PRN/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
