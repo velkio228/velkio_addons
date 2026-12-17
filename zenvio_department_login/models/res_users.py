@@ -5,7 +5,8 @@ from odoo.http import request
 CEO_GROUP = 'zenvio_department_login.group_department_manager'
 
 # Fields an employee logged in through a department must never change.
-PROTECTED_USER_FIELDS = {'password', 'login', 'group_ids', 'active', 'zenvio_is_ceo', 'zenvio_owned_department_ids'}
+PROTECTED_USER_FIELDS = {'password', 'login', 'partner_id', 'group_ids', 'active',
+                         'zenvio_is_ceo', 'zenvio_owned_department_ids'}
 
 
 class ResUsers(models.Model):
@@ -71,7 +72,9 @@ class ResUsers(models.Model):
     def write(self, vals):
         if _in_employee_session() and (
                 'password' in vals  # also in sudo: change_password() writes it as superuser
-                or (PROTECTED_USER_FIELDS & set(vals) and not self.env.su)):
+                or (PROTECTED_USER_FIELDS & set(vals) and not self.env.su)
+                # password reset links are sent here
+                or ('email' in vals and any(user.email != vals['email'] for user in self))):
             raise AccessError(_("Employees logged in through a department cannot change users or passwords."))
         return super().write(vals)
 
@@ -108,6 +111,17 @@ class ResUsers(models.Model):
         ):
             raise AccessDenied()
         return {'uid': self.env.user.id, 'auth_method': 'department_password', 'mfa': 'skip'}
+
+
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
+
+    def write(self, vals):
+        if 'email' in vals and _in_employee_session() and any(
+                partner.email != vals['email'] for partner in self.sudo().with_context(active_test=False).filtered(
+                    lambda p: p.user_ids.filtered(lambda u: not u.share))):
+            raise AccessError(_("Employees logged in through a department cannot change users or passwords."))
+        return super().write(vals)
 
 
 def _in_employee_session():

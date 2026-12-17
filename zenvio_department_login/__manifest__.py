@@ -1,6 +1,6 @@
 {
     'name': 'Zenvio Department Access',
-    'version': '19.0.8.3.0',
+    'version': '19.0.8.3.1',
     'summary': 'Department & role access control, one-click Switch User and secure employee code login.',
     'description': """
 Zenvio Department Access

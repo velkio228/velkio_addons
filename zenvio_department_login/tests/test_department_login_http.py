@@ -1,6 +1,9 @@
 import re
+import time
 
+from odoo import http
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
 
 from .common import ZenvioDepartmentCase
 
@@ -82,3 +85,80 @@ class TestDepartmentLoginHttp(ZenvioDepartmentCase, HttpCase):
         targets = self.make_jsonrpc_request('/web/department/switch/targets')
         codes = {e['code'] for dept in targets for e in dept['employees']}
         self.assertEqual(codes, {'ZANA', 'ZCID'})
+
+    # An employee's session is their Top Management user's session, narrowed by
+    # a mark in it. Nothing an employee can do may remove that mark or hand them
+    # the account behind it.
+
+    def _web_login(self, login, password):
+        page = self.url_open('/web/login').text
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+        return self.url_open('/web/login', allow_redirects=False,
+                             data={'login': login, 'password': password, 'csrf_token': token})
+
+    def _assert_still_ben(self):
+        info = self._info()
+        self.assertEqual((info.get('zenvio_department') or {}).get('employee'), 'Ben',
+                         "the employee restrictions are gone")
+        can_delete = self.make_jsonrpc_request('/web/dataset/call_kw/hr.employee/has_access', {
+            'model': 'hr.employee', 'method': 'has_access', 'args': [[], 'unlink'], 'kwargs': {}})
+        self.assertFalse(can_delete)
+
+    def test_failed_login_keeps_restrictions(self):
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        self._assert_still_ben()
+        self.assertEqual(self._web_login('nobody@example.com', 'wrong').status_code, 200)
+        self._assert_still_ben()
+
+    def test_failed_code_login_keeps_restrictions(self):
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        self.assertEqual(self._web_login('ZANA', 'wrong').status_code, 200)
+        self._assert_still_ben()
+
+    def test_empty_login_keeps_restrictions(self):
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        self._web_login('', '')
+        self._assert_still_ben()
+
+    def test_wrong_password_for_owner_keeps_restrictions(self):
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        self.assertEqual(self._web_login('zenvio_top', 'wrong').status_code, 200)
+        self._assert_still_ben()
+
+    def test_owner_login_in_same_browser_is_unrestricted(self):
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        self.assertEqual(self._web_login('zenvio_top', 'zenvio_top_pw').status_code, 303)
+        info = self._info()
+        self.assertEqual(info['uid'], self.top.id)
+        self.assertNotIn('zenvio_department', info)
+
+    def test_employee_cannot_change_owner_email(self):
+        """A new email on the account would let the employee reset its password."""
+        self.top.email = 'owner@example.com'
+        self.assertEqual(self._employee_login('ZBEN', 'ben_pass1').status_code, 303)
+        attempts = [
+            ('res.users', self.top.id, {'email': 'thief@example.com'}),
+            ('res.partner', self.top.partner_id.id, {'email': 'thief@example.com'}),
+            ('res.users', self.env.ref('base.user_admin').id, {'email': 'thief@example.com'}),
+        ]
+        admin_email = self.env.ref('base.user_admin').email
+        for model, res_id, vals in attempts:
+            with mute_logger('odoo.http'):
+                try:
+                    self.make_jsonrpc_request(f'/web/dataset/call_kw/{model}/write', {
+                        'model': model, 'method': 'write', 'args': [[res_id], vals], 'kwargs': {}})
+                except Exception:  # noqa: BLE001 - refused is what we want
+                    pass
+            self.env.invalidate_all()
+            self.assertEqual(self.top.email, 'owner@example.com', f"changed through {model}")
+            self.assertEqual(self.env.ref('base.user_admin').email, admin_email)
+
+    def test_switch_does_not_inherit_identity_check(self):
+        """A password confirmed by the administrator a minute ago must not
+        count as confirmed by the employee they switch into."""
+        session = self.authenticate('admin', 'admin')
+        session['identity-check-last'] = time.time()
+        http.root.session_store.save(session)
+        self.make_jsonrpc_request(f'/web/department/switch/{self.line_ben.id}')
+        sid = self.opener.cookies['session_id']
+        self.assertFalse(http.root.session_store.get(sid).get('identity-check-last'))

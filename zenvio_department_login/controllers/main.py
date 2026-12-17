@@ -15,6 +15,10 @@ _logger = logging.getLogger(__name__)
 MAX_FAILURES = 5
 COOLDOWN = timedelta(minutes=1)
 
+# An employee's session is their Top Management user's session, held back by
+# these marks. They may only come off together with that login itself.
+SESSION_MARKS = ('zenvio_dept_line_id', 'zenvio_switch_origin', 'zenvio_switch_origin_line')
+
 
 def _find_line(login_code):
     """Usable mapped employee for a login code, if any."""
@@ -63,7 +67,7 @@ def _department_login(line, login_code, password, redirect=None):
         _log(line, login_code, 'failed')
         # e.g. the Top Management user itself is locked or archived
         return None, str(e.args[0]) if e.args and e.args[0] != 'Access Denied' else _("Wrong employee code or password.")
-    for key in ('zenvio_switch_origin', 'zenvio_switch_origin_line'):
+    for key in ('zenvio_switch_origin', 'zenvio_switch_origin_line', 'identity-check-last'):
         request.session.pop(key, None)
     request.session['zenvio_dept_line_id'] = line.id
     line.last_login = fields.Datetime.now()
@@ -92,30 +96,36 @@ class ZenvioHome(Home):
     @http.route()
     def web_login(self, redirect=None, **kw):
         """Let employees use their login code on the normal login page too."""
-        if request.httprequest.method == 'POST' and not (kw.get('login') or '').strip():
+        if request.httprequest.method != 'POST':
+            return super().web_login(redirect=redirect, **kw)
+        if not (kw.get('login') or '').strip():
             # Odoo fails with a server error (KeyError) on an empty login:
             # answer like any other wrong login instead.
             request.params['login'] = kw['login'] = ' '
-        if request.httprequest.method == 'POST' and kw.get('login'):
-            ensure_db()
-            # A normal login must never keep a previous employee's or switch marks.
-            for key in ('zenvio_dept_line_id', 'zenvio_switch_origin', 'zenvio_switch_origin_line'):
-                request.session.pop(key, None)
-            typed = kw['login'].strip()
-            login_code = typed.upper()
-            line = _find_line(login_code)
-            is_real_login = request.env['res.users'].sudo().with_context(active_test=False).search_count(
-                [('login', '=', typed)], limit=1)
-            if line and not is_real_login:
-                response, error = _department_login(line, login_code, kw.get('password'), redirect=redirect)
-                if response:
-                    return response
-                # Show our message (e.g. the lock) instead of Odoo's generic one.
-                response = super().web_login(redirect=redirect, **kw)
-                if getattr(response, 'qcontext', None) is not None:
-                    response.qcontext['error'] = error
+        ensure_db()
+        typed = kw['login'].strip()
+        login_code = typed.upper()
+        line = _find_line(login_code)
+        is_real_login = request.env['res.users'].sudo().with_context(active_test=False).search_count(
+            [('login', '=', typed)], limit=1)
+        error = None
+        if line and not is_real_login:
+            response, error = _department_login(line, login_code, kw.get('password'), redirect=redirect)
+            if response:
                 return response
-        return super().web_login(redirect=redirect, **kw)
+        # A normal login must not keep a previous employee's marks, but a login
+        # that fails leaves the old session alive, so the marks must stay with it.
+        marks = {key: request.session.pop(key) for key in SESSION_MARKS if key in request.session}
+        request.params['login_success'] = False
+        try:
+            response = super().web_login(redirect=redirect, **kw)
+        finally:
+            if not request.params.get('login_success'):
+                request.session.update(marks)
+        # Show our message (e.g. the lock) instead of Odoo's generic one.
+        if error and getattr(response, 'qcontext', None) is not None:
+            response.qcontext['error'] = error
+        return response
 
 
 class ZenvioDataSet(DataSet):
@@ -234,6 +244,8 @@ class ZenvioDepartmentSwitch(http.Controller):
                 request.session['zenvio_switch_origin_line'] = me.id
                 _log(line, line.login_code, 'switch', switched_by_employee=me.employee_id)
         request.session['zenvio_dept_line_id'] = line.id
+        # A password confirmed by whoever was here before is not this employee's.
+        request.session.pop('identity-check-last', None)
         return {'url': '/odoo'}
 
     @http.route('/web/department/switch/back', type='jsonrpc', auth='user')
@@ -251,9 +263,9 @@ class ZenvioDepartmentSwitch(http.Controller):
         origin = request.env['res.users'].sudo().browse(session.get('zenvio_switch_origin') or 0).exists()
         if not origin or not origin.active:
             raise AccessError(_("This session was not opened by an administrator."))
+        _become(origin)
         session.pop('zenvio_dept_line_id', None)
         session.pop('zenvio_switch_origin', None)
-        _become(origin)
         return {'url': '/odoo'}
 
 
