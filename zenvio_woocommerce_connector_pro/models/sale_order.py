@@ -38,7 +38,7 @@ class SaleOrder(models.Model):
     _inherit = "sale.order"
 
     woo_mapping_ids = fields.One2many("woo.sale.order.mapping", "sale_order_id")
-    woo_status = fields.Char(string="WooCommerce Status", compute="_compute_woo_status")
+    woo_status = fields.Char(string="WooCommerce Status", compute="_compute_woo_status", compute_sudo=True)
 
     def _compute_woo_status(self):
         for order in self:

@@ -1,6 +1,6 @@
 {
     "name": "Zenvio WooCommerce Connector Pro",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Sales/eCommerce",
     "summary": "Automatic WooCommerce sync: stock, variants, webhooks, order status, shipping and taxes",
     "description": """
