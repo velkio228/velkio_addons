@@ -100,6 +100,14 @@ class TestWooPro(TransactionCase):
         line = order.order_line.filtered(lambda l: l.name == "Courier")
         self.assertEqual(line.price_unit, 7.0)
 
+    def test_no_tax_mode_clears_product_and_shipping_taxes(self):
+        self.store.tax_mode = "none"
+        payload = order_payload(shipping_lines=[{"method_title": "Courier", "total": "7.00"}])
+        self.store._import_order_item(payload)
+        order = self.Orders.search([("instance_id", "=", self.store.id)]).sale_order_id
+        self.assertEqual(len(order.order_line), 2)
+        self.assertFalse(order.order_line.tax_ids)
+
     def test_automatic_sync_survives_one_broken_order(self):
         broken = order_payload(600)
         broken["line_items"][0]["quantity"] = "not a number"

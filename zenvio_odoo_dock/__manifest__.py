@@ -1,6 +1,6 @@
 {
     "name": "Zenvio Odoo Dock",
-    "summary": "App dock for the Odoo backend: pinned and recent apps, favourite menus, badges, any screen side",
+    "summary": 'App dock for the Odoo backend: pinned and recent apps, favourite menus, badges, any screen side. Use an app launcher and keyboard shortcuts to open recent records.',
     "description": """
 Zenvio Odoo Dock
 ================
@@ -22,11 +22,12 @@ screen.
 * Overview follows Odoo light / dark mode
 * Everything is saved in the database, per user
 """,
-    "version": "19.0.1.1.10",
-    "images": ["static/description/banner.png"],
+    "version": '19.0.1.1.11',
+    "images": ['static/description/banner.png', 'static/description/screenshots/odoo19-dock-apps.jpg', 'static/description/screenshots/odoo19-dock-options.jpg', 'static/description/screenshots/odoo19-dock-workspace.jpg'],
     "category": "Productivity",
     "author": "Zenvio - Odoo Solutions",
     "maintainer": "Zenvio - Odoo Solutions",
+    "support": "zenvio.odoosolution@gmail.com",
     "website": "https://apps.odoo.com/apps/modules/browse?author=Zenvio%20-%20Odoo%20Solutions",
     "license": "LGPL-3",
     "depends": ["web"],

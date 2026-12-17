@@ -127,6 +127,7 @@ class TestAiQuoteReader(TransactionCase):
         order = self.env['purchase.order'].browse(action['res_id'])
         self.assertEqual(quote.state, 'done')
         self.assertEqual(quote.purchase_id, order)
+        self.assertIn(quote.notes, order.note)
         self.assertEqual((order.partner_id, order.partner_ref, order.currency_id),
                          (self.vendor, 'AN-2026-0457', self.eur))
         bolt_line = order.order_line.filtered(lambda l: l.product_id == self.bolt)

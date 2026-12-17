@@ -11,5 +11,4 @@
 The mark and icon are deliberately abstract — no third-party logos and no company
 wordmark. Replace both with Zenvio's own artwork when it is available.
 
-All screenshots in `../screenshots` are from a live Odoo 19 + TallyPrime setup
-(company "Demo Traders Pvt Ltd"), with browser chrome cropped away.
+The current listing uses the three `odoo19-tally-*.jpg` captures from a local Odoo 19 database with sample records. The older demonstration assets use simulated data. These images do not verify a connection to TallyPrime.

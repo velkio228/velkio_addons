@@ -1,8 +1,8 @@
 {
     "name": "Zenvio WooCommerce Connector Pro",
-    "version": "19.0.1.0.1",
+    "version": '19.0.1.0.2',
     "category": "Sales/eCommerce",
-    "summary": "Automatic WooCommerce sync: stock, variants, webhooks, order status, shipping and taxes",
+    "summary": 'Automatic WooCommerce sync: stock, variants, webhooks, order status, shipping and taxes. Use WooCommerce stock sync and order webhooks for automatic updates.',
     "description": """
 WooCommerce Connector Pro
 =========================
@@ -28,9 +28,7 @@ lines, tax-rate mapping, delivery addresses and two-way order status updates.
         "views/sale_order_views.xml",
         "views/woo_menus.xml",
     ],
-    "images": [
-        "static/description/banner.png",
-    ],
+    "images": ['static/description/banner.png', 'static/description/screenshots/odoo19-pro-automation.jpg', 'static/description/screenshots/odoo19-pro-variants.jpg', 'static/description/screenshots/odoo19-pro-tax.jpg'],
     "application": False,
     "installable": True,
     "auto_install": False,

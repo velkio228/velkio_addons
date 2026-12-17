@@ -1,7 +1,7 @@
 {
     'name': 'Zenvio Vendor Closures',
-    'version': '19.0.1.0.1',
-    'summary': 'Record supplier shutdowns (Chinese New Year, summer, Diwali): arrival dates skip them, orders warn and buyers are reminded to order in time.',
+    'version': '19.0.1.0.2',
+    'summary': 'Record supplier shutdowns (Chinese New Year, summer, Diwali): arrival dates skip them, orders warn and buyers are reminded to order in time. Use a supplier holiday calendar to plan purchase orders.',
     'description': """
 Zenvio Vendor Closures
 ======================
@@ -25,7 +25,7 @@ worked every day.
     'license': 'OPL-1',
     'price': 19.0,
     'currency': 'USD',
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/banner.png', 'static/description/screenshots/odoo19-vendor-calendar.jpg', 'static/description/screenshots/odoo19-vendor-list.jpg', 'static/description/screenshots/odoo19-vendor-dates.jpg'],
     'depends': ['purchase'],
     'data': [
         'security/security.xml',

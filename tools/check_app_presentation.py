@@ -12,9 +12,10 @@ def check(root):
     desc = root / 'static' / 'description'
     page = html.fromstring((desc / 'index.html').read_text())
     assert 'max-width:1320px' in page.get('style', ''), 'Missing standalone page width'
+    # Store listings use Bootstrap rows. The store may remove inline layout rules.
     for row in page.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " row ")]'):
-        assert 'display:flex' in row.get('style', ''), 'Row depends on an external stylesheet'
-        assert 'flex-wrap:wrap' in row.get('style', ''), 'Row cannot wrap on narrow screens'
+        assert any('col' in child.classes or any(c.startswith('col-') for c in child.classes)
+                   for child in row if isinstance(child.tag, str)), 'Row needs Bootstrap columns'
     for img in page.xpath('//img'):
         assert 'max-width:100%' in img.get('style', ''), 'Image lacks responsive fallback'
     ids = page.xpath('//@id')
@@ -34,8 +35,6 @@ def check(root):
             assert href[1:] in ids, href
         elif href.startswith('mailto:'):
             assert '@' in href
-        elif href.startswith('/' + root.name + '/static/description/'):
-            assert (desc / href.rsplit('/', 1)[-1]).is_file(), href
         else:
             assert not urlparse(href).scheme, href
             assert (desc / href).is_file(), href

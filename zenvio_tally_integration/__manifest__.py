@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Zenvio TallyPrime Connector",
-    "summary": "Connect TallyPrime masters and transactions with configurable sync direction",
+    "summary": 'Connect TallyPrime masters and transactions with configurable sync direction. Set up TallyPrime integration for invoice sync and stock transfers.',
     "description": """
 Zenvio Odoo Tally Connector | TallyPrime Integration for Odoo 19
 ==========================================================
@@ -21,7 +21,7 @@ Requires a working TallyPrime installation with an accessible XML gateway.
 Configured accounting, party, inventory and transaction data is exchanged with that
 endpoint. Agent mode requires a separately deployed relay; no agent executable is bundled.
 """,
-    "version": "19.0.1.2.2",
+    "version": '19.0.1.2.3',
     "category": "Accounting",
     "author": "Zenvio - Odoo Solutions",
     "maintainer": "Zenvio - Odoo Solutions",
@@ -30,14 +30,7 @@ endpoint. Agent mode requires a separately deployed relay; no agent executable i
     "license": "LGPL-3",
     "price": 49.0,
     "currency": "USD",
-    "images": [
-        "static/description/banner.png",
-        "static/description/screenshots/01_dashboard.jpg",
-        "static/description/screenshots/03_what_syncs.jpg",
-        "static/description/screenshots/04_invoice_tally_post.jpg",
-        "static/description/screenshots/07_outbound_queue.jpg",
-        "static/description/workflow.png",
-    ],
+    "images": ['static/description/banner.png', 'static/description/screenshots/odoo19-tally-entities.jpg', 'static/description/screenshots/odoo19-tally-settings.jpg', 'static/description/screenshots/odoo19-tally-instances.jpg'],
     "depends": ["base", "mail", "account", "uom", "product", "stock", "analytic"],
     "data": [
         "security/tally_security.xml",
